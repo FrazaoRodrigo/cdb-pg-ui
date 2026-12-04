@@ -1,5 +1,35 @@
 # React + Vite
 
+## Running the app
+
+Install the dependencies once, then start the dev server:
+
+```sh
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/cdb-pg-ui/ in your browser. The page reloads as you edit files.
+
+Other commands:
+
+- `npm run build` – build for production into `dist/`
+- `npm run preview` – serve the production build locally
+- `npm run lint` – run ESLint
+- `npm run deploy` – build and publish to GitHub Pages
+
+## Deployment
+
+The site is hosted on GitHub Pages at https://FrazaoRodrigo.github.io/cdb-pg-ui.
+
+To publish changes, run:
+
+```sh
+npm run deploy
+```
+
+This builds the app into `dist/` and pushes it to the `gh-pages` branch, which GitHub Pages serves. Pushing to `main` alone does not update the live site.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
