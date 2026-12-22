@@ -26,6 +26,7 @@
 }
 
 .hero h1 {
+  flex-shrink: 0;
   color: inherit;
   margin: 0;
 }
@@ -40,6 +41,14 @@
   backdrop-filter: blur(0.9px);
 }
 
+/* Likewise on short screens, such as laptops */
+@media (max-height: 900px) {
+  .hero__image--raised {
+    max-height: 8svh;
+    padding: 8px;
+  }
+}
+
 /* On phones, smaller while the description and activities are shown, so the
    description fits above the sheet */
 @media (max-width: 760px) {
@@ -50,20 +59,35 @@
 }
 
 /* Center the content in the space between the banner and the peeking sheet,
-   which shows a third of the screen less its 44px header */
+   leaving a 12px gap above it. The sheet is 95svh tall and moved down by
+   2/3 of the screen plus its 44px header, less the footer's height */
 .hero--raised {
-  padding: 64px 20px calc(100svh / 3 - 44px + var(--footer-h, 0px));
+  padding: 64px 20px calc(95svh - 200svh / 3 - 44px + var(--footer-h, 0px) + 12px);
 }
 
-/* Collapsed to zero height until raised, then grows and fades in */
+/* Fades in when raised. Where the screen is too small for all the text it
+   shrinks to the space above the sheet and scrolls (see BottomSheet) */
 .hero__description {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: 710px;
+  overflow: hidden;
+  font-size: clamp(14px, 2svh, 1rem);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+@media (max-width: 760px) {
+  .hero__description {
+    font-size: 14px;
+  }
+}
+
+/* Collapsed until raised, then grows */
+.hero__description-text {
   display: grid;
   grid-template-rows: 0fr;
-  max-width: 710px;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero__description p {
@@ -77,9 +101,20 @@
 }
 
 .hero--raised .hero__description {
-  grid-template-rows: 1fr;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
   opacity: 0.9;
-  transition-delay: 0s, 0.15s;
+  transition-delay: 0.15s;
+  /* Fade the bottom edge to hint at more text; the padding keeps the last
+     line clear of it */
+  padding-bottom: 16px;
+  mask-image: linear-gradient(to top, transparent, #000 16px);
+}
+
+.hero--raised .hero__description-text {
+  grid-template-rows: 1fr;
 }
 
 /* Sits above the sheet so it also closes off the peeking third */
@@ -114,6 +149,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero,
   .hero__description,
+  .hero__description-text,
   .landing-footer {
     transition: none;
   }

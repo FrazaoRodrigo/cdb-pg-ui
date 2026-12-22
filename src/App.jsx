@@ -21,9 +21,11 @@ function Hero({ raised }) {
         />
       </h1>
       <div className="hero__description" aria-hidden={!raised}>
-        {t.hero.description.map((paragraph, i) => (
-        <p key={i} >{paragraph}</p>
-      ))}
+        <div className="hero__description-text">
+          {t.hero.description.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </div>
       </div>
     </main>
   )

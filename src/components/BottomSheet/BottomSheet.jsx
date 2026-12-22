@@ -60,10 +60,23 @@ export default function BottomSheet({
     const insideExpanded = (target) =>
       stateRef.current === 'expanded' && sheetRef.current?.contains(target)
 
+    // On small screens the hero description scrolls while peeking. Let it, until
+    // it reaches its end; only a new gesture after that moves the sheet.
+    const scrollsDescription = (target, delta) => {
+      if (stateRef.current !== 'peek' || delta === 0) return false
+      const el = target.closest?.('.hero__description')
+      if (!el) return false
+      const canScroll =
+        delta > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0
+      if (canScroll) lastChange.current = Date.now()
+      return canScroll
+    }
+
     const onWheel = (e) => {
       if (insideExpanded(e.target)) return
       // Let the activity strip scroll horizontally
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+      if (scrollsDescription(e.target, e.deltaY)) return
       e.preventDefault()
       if (e.deltaY > WHEEL_THRESHOLD) move('down')
       else if (e.deltaY < -WHEEL_THRESHOLD) move('up')
@@ -82,6 +95,11 @@ export default function BottomSheet({
       const deltaX = touchStartX - e.touches[0].clientX
       const delta = touchStartY - e.touches[0].clientY
       if (Math.abs(deltaX) > Math.abs(delta)) return
+      if (scrollsDescription(e.target, delta)) {
+        // The rest of this swipe belongs to the description
+        touchStartY = null
+        return
+      }
       e.preventDefault()
       if (Math.abs(delta) < TOUCH_THRESHOLD) return
       move(delta > 0 ? 'down' : 'up')
@@ -93,6 +111,8 @@ export default function BottomSheet({
       if (insideExpanded(e.target)) return
       // Space activates focused buttons (activity images, collapse)
       if (e.key === ' ' && e.target.closest?.('button')) return
+      if (scrollsDescription(e.target, DOWN_KEYS.includes(e.key) ? 1 : UP_KEYS.includes(e.key) ? -1 : 0))
+        return
       if (DOWN_KEYS.includes(e.key)) {
         e.preventDefault()
         move('down')
